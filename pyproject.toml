@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scapegoat"
+version = "0.1.0"
+description = "Post-processing tools for Leica SCAPE OME-TIFF datasets"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[project.gui-scripts]
+scapegoat = "scape_crop:main"
+
+[project.scripts]
+scapegoat-fix-metadata = "fix_ome_metadata:main"
+
+[tool.setuptools]
+py-modules = ["scape_crop", "ometiff", "fix_ome_metadata"]
