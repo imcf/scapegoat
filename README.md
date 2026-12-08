@@ -74,12 +74,12 @@ The options are the same as above, for example `pixi run fix-metadata path/to/Pr
 
 ## Crop large images in napari
 
-Leica SCAPE datasets can easily be tens or hundreds of gigabytes, which makes them too large to open normally on most computers. `scape_crop.py` opens a [napari](https://napari.org) viewer built specifically to browse and crop these files safely without running out of memory:
+Leica SCAPE datasets can easily be tens or hundreds of gigabytes, which makes them too large to open normally on most computers. `scape_crop.py` opens a [napari](https://napari.org) viewer built to browse, crop, and fix metadata on these files without running out of memory:
 
-- **Low memory usage:** Only the slice you are looking at is read from disk (or a network drive), instead of loading the entire file into RAM.
-- **Fast preview:** If your LAS X project has a `Pyramid/` folder next to the `.ome.tif`, a lightweight downsampled preview loads automatically so scrolling is smooth.
-- **Z and XY cropping:** Trim away empty slices in Z and empty background in X/Y, see the estimated output size in GB before saving, and export a smaller `.ome.tif` file.
-- **Fix OME metadata without the terminal:** A second **Fix OME metadata** tab lets you pick a project folder and run the same Imaris/BigStitcher header fixes with a click.
+- **Low memory usage:** Only the slice you are looking at is read from disk (or a network drive).
+- **Fast preview:** If a LAS X `Pyramid/` folder sits next to the `.ome.tif`, a lightweight downsampled preview loads automatically while `full res` stays hidden (toggle it on anytime for full detail).
+- **Z and XY cropping:** Trim empty space and export a smaller `.ome.tif`.
+- **Fix OME metadata without the terminal:** Run the Imaris/BigStitcher header fixes directly from a second tab.
 
 ### How to run it
 
@@ -98,26 +98,29 @@ pixi run start "U:\path\to\Project001"
 
 The first run downloads the Python and napari environment via [pixi](https://pixi.sh) and takes a few minutes, later runs are fast.
 
-### How to use it
+Once open, switch between **SCAPE crop** and **Fix OME metadata** using the tabs at the bottom right (highlighted in red):
 
-1. **Open a file:** In the **SCAPE crop** panel on the right, click **OME-TIFF** and choose your `.ome.tif` file (if you did not pass it on the command line).
-2. **Choose a series:** If the file contains multiple series/tiles, pick the one you want from the **Series** dropdown.
-3. **Wait for the preview (if available):** When a LAS X `Pyramid/` folder is present, a fast preview layer loads in the background while the `full res` layer stays hidden. You can turn the `full res` layer on to inspect in full detail.
-4. **Pick the Z range:** Drag the two handles on the **Z range** slider to set the first and last slices to keep. The viewer jumps to whichever slice you drag it to for inspection.
-5. **Crop in X and Y (optional):**
-   - Click the **XY crop** layer in the layer list (bottom left).
-   - Select the **Add rectangles** tool (top left) and draw a yellow rectangle around your sample.
-6. **Check size and destination:** Look at the **Output** line to see the estimated file size (in GB), then choose where to save under **Save to**.
-7. **Export:** Click **Crop and save**. A progress bar shows the export progress, and a new file named `<name>_s<series>_z..._y..._x....ome.tif` is written to your chosen folder.
+![napari window showing the SCAPE crop and Fix OME metadata tabs](images/tabs_scr.png)
 
-### Fix OME metadata in napari
+### SCAPE crop tab
 
-If you prefer not to use the terminal for `fix_ome_metadata.py`, switch to the **Fix OME metadata** tab on the right side of the napari window:
+![SCAPE crop tab](images/crop-tab.png)
 
-1. **Pick a folder:** Click **Project folder** and select your LAS X project folder. (If you already opened an image in **SCAPE crop**, its folder is filled in automatically and napari warns you if the header needs fixing.)
-2. **Check the report:** The **Status** box immediately scans the headers and lists any issues found.
-3. **Choose options:** Pick **Fix in place (saves backup)** or **Write fixed copy (`_fixed.ome.tif`)**, and optionally tick **Include tile positions from .xlif (BigStitcher)**.
-4. **Apply or undo:** Click **Fix metadata** to run it in the background, or **Restore backup** to put the original headers back from `.ome-backup.xml`.
+Using the controls shown above:
+
+1. **Open an image:** Pick your `.ome.tif` under **OME-TIFF** and, if it has multiple tiles/series, choose one under **Series**.
+2. **Pick the Z range:** Drag the **Z range** handles to set the first and last slices to keep — the viewer jumps to whichever slice you drag to.
+3. **Crop in X and Y (optional):** Select the **XY crop** layer (bottom left), pick the **Add rectangles** tool (top left), and draw a yellow rectangle around your sample.
+4. **Export:** Check the estimated file size under **Output**, pick a folder under **Save to**, and click **Crop and save**. A new `<name>_s<series>_z..._y..._x....ome.tif` file is written without modifying the original.
+
+### Fix OME metadata tab
+
+![Fix OME metadata tab](images/ome-metadata-tab.png)
+
+Using the controls shown above:
+
+1. **Pick a folder:** Choose your LAS X project folder under **Project folder** — **Status** automatically scans the headers and lists any issues. *(If you already opened a file in **SCAPE crop**, its folder is filled in for you and napari warns you if the header needs fixing.)*
+2. **Choose options & run:** Pick the **Mode** (in-place with backup, or fixed copy), optionally tick **Include tile positions from .xlif (BigStitcher)**, and click **Fix metadata** (or **Restore backup** to undo an in-place fix).
 
 ### Good to know
 
