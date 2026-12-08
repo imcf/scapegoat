@@ -1,5 +1,5 @@
 <p align="left">
-  <img src="images/logo.png" alt="scapegoat logo" width="100" />
+  <img src="images/logo.png" alt="scapegoat logo" width="250" />
 </p>
 
 # scapegoat
