@@ -150,27 +150,31 @@ def to_xml(root):
     return '<?xml version="1.0" encoding="UTF-8"?>' + ET.tostring(root, encoding="unicode")
 
 
-def fix_in_place(path, xml, root, tiles):
+def _log(msg):
+    print(msg, flush=True)
+
+
+def fix_in_place(path, xml, root, tiles, log=_log):
     if backup_path(path).exists():
-        print(f"  ! {backup_path(path).name} already exists: run --restore first, then fix again")
+        log(f"  ! {backup_path(path).name} already exists: run --restore first, then fix again")
         return
     backup_path(path).write_text(xml, encoding="utf-8")
     fix(root, tiles)
     write_header(path, to_xml(root))
-    print(f"  fixed, original header saved as {backup_path(path).name}")
+    log(f"  fixed, original header saved as {backup_path(path).name}")
 
 
-def fix_copy(path, root, tiles):
+def fix_copy(path, root, tiles, log=_log):
     dst = copy_path(path)
     if dst.exists():
-        print(f"  ! {dst.name} already exists, skipped")
+        log(f"  ! {dst.name} already exists, skipped")
         return
     size = path.stat().st_size
     if size > shutil.disk_usage(path.parent).free:
-        print(f"  ! not enough disk space for a {size / 1e9:.1f} GB copy, skipped")
+        log(f"  ! not enough disk space for a {size / 1e9:.1f} GB copy, skipped")
         return
 
-    print(f"  copying {size / 1e9:.2f} GB to {dst.name} ...", flush=True)
+    log(f"  copying {size / 1e9:.2f} GB to {dst.name} ...")
     try:
         shutil.copyfile(path, dst)
         fix(root, tiles)
@@ -182,55 +186,55 @@ def fix_copy(path, root, tiles):
     except BaseException:
         dst.unlink(missing_ok=True)  # never leave a half-written copy behind
         raise
-    print(f"  fixed copy saved as {dst.name}, original untouched")
+    log(f"  fixed copy saved as {dst.name}, original untouched")
 
 
-def process(path, mode, positions):
+def process(path, mode, positions, log=_log):
     """Report problems; mode "apply" fixes in place, "copy" writes a fixed copy, None only reports."""
-    print(f"\n{path.name}")
+    log(f"\n{path.name}")
     xml = read_header(path)
     if xml is None:
-        print("  not an OME-TIFF, skipped")
+        log("  not an OME-TIFF, skipped")
         return
     root = ET.fromstring(xml)
     found = problems(root)
     if positions:
         found = [p for p in found if "stage position" not in p]
     for p in found:
-        print(f"  - {p}")
+        log(f"  - {p}")
 
     tiles = None
     if positions:
         try:
             xlif, tiles = tile_positions(path)
         except (FileNotFoundError, ValueError) as err:
-            print(f"  ! {err}, skipped")
+            log(f"  ! {err}, skipped")
             return
         n_images = len(root.findall(ome("Image")))
         if len(tiles) != n_images:
-            print(f"  ! {xlif.name} has {len(tiles)} tiles but the file has {n_images} images, skipped")
+            log(f"  ! {xlif.name} has {len(tiles)} tiles but the file has {n_images} images, skipped")
             return
-        print(f"  - tile positions will be taken from {xlif.relative_to(path.parent)}")
+        log(f"  - tile positions will be taken from {xlif.relative_to(path.parent)}")
 
     if not positions and all("stage position" in p for p in found):
-        print("  OK for Imaris" if found else "  OK, nothing to fix")
+        log("  OK for Imaris" if found else "  OK, nothing to fix")
         return
     if mode == "apply":
-        fix_in_place(path, xml, root, tiles)
+        fix_in_place(path, xml, root, tiles, log=log)
     elif mode == "copy":
-        fix_copy(path, root, tiles)
+        fix_copy(path, root, tiles, log=log)
     else:
-        print("  -> run again with --apply (fix in place) or --copy (fix a copy)")
+        log("  -> run again with --apply (fix in place) or --copy (fix a copy)")
 
 
-def restore(path):
-    print(f"\n{path.name}")
+def restore(path, log=_log):
+    log(f"\n{path.name}")
     if not backup_path(path).exists():
-        print(f"  ! no {backup_path(path).name}, nothing to restore")
+        log(f"  ! no {backup_path(path).name}, nothing to restore")
         return
     write_header(path, backup_path(path).read_text(encoding="utf-8"))
     backup_path(path).unlink()
-    print("  original header restored")
+    log("  original header restored")
 
 
 def main():
