@@ -1,5 +1,11 @@
 # scape-post-processing
-Helper code for the Leica SCAPE to post process resulting images.
+
+Post-processing tools for large Leica SCAPE `.ome.tif` datasets: **fixing OME-TIFF metadata** (for Imaris and BigStitcher) and **browsing/cropping huge images in napari**.
+
+- **Fix OME-TIFF metadata:** Repairs voxel units (metres → `µm`), duplicate tile IDs, and optional stage positions without touching image data. Can be run standalone from the terminal ([see Fix OME-TIFF metadata](#fix-ome-tiff-metadata)) or with a click inside the napari app ([see Fix OME metadata tab](#fix-ome-metadata-tab)).
+- **Browse & crop in napari:** Lazily view multi-GB SCAPE images, crop them in Z and X/Y, and save smaller `.ome.tif` files — with the metadata fixer built in as a second tab ([see Crop large images in napari](#crop-large-images-in-napari)).
+
+---
 
 ## Fix OME-TIFF metadata
 
