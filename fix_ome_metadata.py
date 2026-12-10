@@ -49,7 +49,22 @@ def find_files(path):
 
 def read_header(path):
     with tifffile.TiffFile(path) as tif:
-        return tif.ome_metadata
+        if tif.ome_metadata is not None:
+            return tif.ome_metadata
+        # LAS X sometimes writes stray trailing bytes (e.g. \x01) after </OME>, making tifffile skip it
+        desc = tif.pages[0].description if tif.pages else None
+        if desc and "<OME" in desc and "</OME>" in desc:
+            return desc
+        return None
+
+
+def clean_xml(xml):
+    """Return (clean_xml, trailing_bytes) stripped after </OME>."""
+    end = xml.rfind("</OME>")
+    if end == -1:
+        return xml, ""
+    cut = end + len("</OME>")
+    return xml[:cut], xml[cut:]
 
 
 def data_layout(path):
@@ -196,8 +211,11 @@ def process(path, mode, positions, log=_log):
     if xml is None:
         log("  not an OME-TIFF, skipped")
         return
-    root = ET.fromstring(xml)
+    clean, trailing = clean_xml(xml)
+    root = ET.fromstring(clean)
     found = problems(root)
+    if trailing:
+        found.insert(0, f"trailing bytes after </OME>: {trailing!r} (breaks OME-TIFF detection)")
     if positions:
         found = [p for p in found if "stage position" not in p]
     for p in found:

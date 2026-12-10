@@ -239,8 +239,9 @@ def main():
             meta_dir.value = Path(path).parent
         xml = fix_ome_metadata.read_header(path)
         if xml:
-            found = fix_ome_metadata.problems(ET.fromstring(xml))
-            if any("stage position" not in p for p in found):
+            clean, trailing = fix_ome_metadata.clean_xml(xml)
+            found = fix_ome_metadata.problems(ET.fromstring(clean))
+            if trailing or any("stage position" not in p for p in found):
                 show_warning(
                     "OME metadata needs fixing for Imaris — see the 'Fix OME metadata' tab"
                 )
